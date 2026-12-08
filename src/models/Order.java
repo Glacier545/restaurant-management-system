@@ -6,14 +6,13 @@ public class Order {
     private String orderId, customerName;
     private int tableNum;
 
-    private List<Food> foodsOrdered;
-    private float totalPrice;
+    private List<OrderItem> itemsOrdered;
 
     public Order(String orderId, String customerName, int tableNum) {
         this.orderId = orderId;
         this.customerName = customerName;
         this.tableNum = tableNum;
-        foodsOrdered = new ArrayList<>();
+        itemsOrdered = new ArrayList<>();
     }
 
     public String getOrderId() { return orderId; }
@@ -28,14 +27,30 @@ public class Order {
         this.tableNum = tableNum;
     }
 
-    public float getTotalPrice() { return totalPrice; }
-    public void setTotalPrice(float totalPrice) {
-        this.totalPrice = totalPrice;
+    public void addItem(Food food, int quantity) {
+        // Check if order item already exists then add quantity if it does
+        for (OrderItem item : itemsOrdered) {
+            if (item.getFood().equals(food)) {
+                item.addQuantity(quantity);
+                return;
+            }
+        }
+        // If the item doesn't already exist in the order,
+        // then create new OrderItem then add it to itemsOrdered
+        itemsOrdered.add(new OrderItem(food, quantity));
+    }
+
+    public double computeTotalPrice() {
+        double total = 0;
+        for(OrderItem item : itemsOrdered) {
+            total += item.getItemPriceTotal();
+        }
+        return total;
     }
 
     @Override
     public String toString() {
-        return String.format("[ Order ID: %s | Customer Name: %s | Table No.: %d | Total Price: PHP%.2f ]",
-                            orderId, customerName, tableNum, totalPrice);
+        return String.format("[ Order ID: %s | Customer Name: %s | Table No.: %d | Total Items Ordered: %d | Total Price: PHP%.2f ]",
+                            orderId, customerName, tableNum, computeTotalPrice());
     }
 }
