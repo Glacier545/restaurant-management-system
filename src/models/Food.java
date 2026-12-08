@@ -1,7 +1,7 @@
 package models;
 
 public class Food {
-    private float price;
+    private double price;
     private String foodName;
 
     public Food(float price, String foodName) {
@@ -9,7 +9,7 @@ public class Food {
         this.foodName = foodName;
     }
 
-    public float getPrice() { return price; }
+    public double getPrice() { return price; }
     public void setPrice(float price) {
         this.price = price;
     }
@@ -23,5 +23,12 @@ public class Food {
     public String toString() {
         return String.format("[ Food: %s | Price: PHP%.2f ]",
                             foodName, price);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!(obj instanceof Food)) return false;
+        Food other = (Food) obj;
+        return foodName.equals(other.foodName);
     }
 }
