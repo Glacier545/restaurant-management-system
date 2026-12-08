@@ -11,6 +11,17 @@ public class OrderItem {
 
     public Food getFood() { return food; }
     public int getQuantity() { return quantity; }
-    public void addQuantity(int n) { quantity += n; }
+
+    public void addQuantity(int n) {
+        // Early return if n is negative or zero
+        if(n <= 0) return;
+        quantity += n;
+    }
+    public void decreaseQuantity(int n) {
+        // Early return if n is negative or zero
+        if(n <= 0) return;
+        quantity = Math.max(0, quantity - n);
+    }
+
     public double getItemPriceTotal() { return food.getPrice() * quantity; }
 }

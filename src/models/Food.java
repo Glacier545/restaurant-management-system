@@ -24,4 +24,11 @@ public class Food {
         return String.format("[ Food: %s | Price: PHP%.2f ]",
                             foodName, price);
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (!(obj instanceof Food)) return false;
+        Food other = (Food) obj;
+        return foodName.equals(other.foodName);
+    }
 }
