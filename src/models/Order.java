@@ -1,4 +1,3 @@
-
 package models;
 
 import java.util.*;
@@ -29,8 +28,8 @@ public class Order {
     }
 
     public void addItem(Food food, int quantity) {
-        for (OrderItem item : itemsOrdered) {
-            if (item.getFood().equals(food)) {
+        for(OrderItem item : itemsOrdered) {
+            if(item.getFood().equals(food)) {
                 item.addQuantity(quantity);
                 return;
             }
@@ -39,8 +38,8 @@ public class Order {
     }
 
     public void removeItem(Food food) {
-        for (int i = itemsOrdered.size() - 1; i >= 0; i--) {
-            if (itemsOrdered.get(i).getFood().equals(food)) {
+        for(int i = itemsOrdered.size() - 1; i >= 0; i--) {
+            if(itemsOrdered.get(i).getFood().equals(food)) {
                 itemsOrdered.remove(i);
                 return;
             }
@@ -57,11 +56,11 @@ public class Order {
             }
         }
 
-        if (target == null) return;
+        if(target == null) return;
 
         target.decreaseQuantity(quantity);
 
-        if (target.getQuantity() == 0) {
+        if(target.getQuantity() == 0) {
             itemsOrdered.remove(target);
         }
     }
@@ -73,7 +72,7 @@ public class Order {
     public double computeTotalPrice() {
         double total = 0;
 
-        for (OrderItem item : itemsOrdered) {
+        for(OrderItem item : itemsOrdered) {
             total += item.getItemPriceTotal();
         }
 
