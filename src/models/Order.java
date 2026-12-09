@@ -4,7 +4,8 @@ import java.time.*;
 import java.util.*;
 
 public class Order {
-    private String orderId, customerName, preparationStatus;
+    private String orderId, customerName;
+    private OrderStatus preparationStatus = OrderStatus.PENDING;
     private int tableNum;
     private LocalDate orderDate;
 
@@ -24,6 +25,14 @@ public class Order {
 
     public String getOrderId() { return orderId; }
     public LocalDate getOrderDate() { return orderDate; }
+
+    public OrderStatus getPreparationStatus() { return preparationStatus; }
+    public boolean setPreparationStatus(OrderStatus newStatus) {
+        if(newStatus == null || !preparationStatus.canTransitionTo(newStatus)) { return false; }
+
+        this.preparationStatus = newStatus;
+        return true;
+    }
 
     public String getCustomerName() { return customerName; }
     public void setCustomerName(String customerName) {
