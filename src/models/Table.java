@@ -1,6 +1,7 @@
 package models;
 
-public class Table{
+// table class
+class Table{
     int number;
     int capacity;
     String status;
@@ -35,3 +36,12 @@ public class Table{
 
 
 }
+
+//class Table {
+//  - number : int
+//  - capacity : int
+//  - status : TableStatus
+//  + isAvailable() : boolean
+//  + occupy() : void
+//  + release() : void
+//}
