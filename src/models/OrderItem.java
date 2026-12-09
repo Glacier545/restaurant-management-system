@@ -5,7 +5,7 @@ public class OrderItem {
     private int quantity;
 
     public OrderItem(Food food, int quantity) {
-        if(quantity <= 0) throw new IllegalArgumentException("Quantity cannot be 0 or negative.");
+        if(quantity <= 0) throw new IllegalArgumentException("Quantity cannot be negative or zero.");
 
         this.food = food;
         this.quantity = quantity;
