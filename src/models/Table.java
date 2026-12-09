@@ -4,44 +4,27 @@ package models;
 class Table{
     int number;
     int capacity;
-    String status;
+    TableStatus status;
 
-    public Table(int number, int capacity, String status) {
+    public Table(int number, int capacity) {
         this.number = number;
         this.capacity = capacity;
-        this.status = status;
+        this.status = TableStatus.AVAILABLE;
     }
 
-    public int getNumber() { return number; }
-    public void setNumber(int number) {
-        this.number = number;
+    public boolean isAvailable(TableStatus status) {
+        return this.status == TableStatus.AVAILABLE;
     }
 
-    public int getCapacity() { return capacity; }
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
-
-    public String getStatus() { return status; }
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public boolean isAvailable(String status) {
-        if(status == "available") {
-            return true;
+    public void occupy() {
+        if (!isAvailable()) {
+            throw new IllegalStateException("This table is already occupied.");
         }
-        return false;
+        this.status = TableStatus.OCCUPIED;
     }
 
+    public void release() {
+        this.status = TableStatus.AVAILABLE;
+    }
 
 }
-
-//class Table {
-//  - number : int
-//  - capacity : int
-//  - status : TableStatus
-//  + isAvailable() : boolean
-//  + occupy() : void
-//  + release() : void
-//}
