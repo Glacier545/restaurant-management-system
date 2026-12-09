@@ -21,6 +21,11 @@ public class Table{
         this.capacity = capacity;
     }
 
+    public String getStatus() { return status; }
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public boolean isAvailable(String status) {
         if(status == "available") {
             return true;
