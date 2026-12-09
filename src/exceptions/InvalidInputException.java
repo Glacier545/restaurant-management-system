@@ -6,7 +6,7 @@ public class InvalidInputException extends RuntimeException {
         super(message);
     }
 
-    public InvalidInputException(String message, thowable cause) {
+    public InvalidInputException(String message, Throwable cause) {
         super(message, cause);
     }
 }
