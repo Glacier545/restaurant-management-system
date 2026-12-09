@@ -1,21 +1,29 @@
 package models;
 
+import java.time.*;
 import java.util.*;
 
 public class Order {
     private String orderId, customerName, preparationStatus;
     private int tableNum;
+    private LocalDate orderDate;
 
     private List<OrderItem> itemsOrdered;
 
     public Order(String orderId, String customerName, int tableNum) {
+        this(orderId, customerName, tableNum, LocalDate.now());
+    }
+
+    public Order(String orderId, String customerName, int tableNum, LocalDate orderDate) {
         this.orderId = orderId;
         this.customerName = customerName;
         this.tableNum = tableNum;
-        itemsOrdered = new ArrayList<>();
+        this.orderDate = orderDate;
+        this.itemsOrdered = new ArrayList<>();
     }
 
     public String getOrderId() { return orderId; }
+    public LocalDate getOrderDate() { return orderDate; }
 
     public String getCustomerName() { return customerName; }
     public void setCustomerName(String customerName) {

@@ -1,5 +1,7 @@
 package models;
 
+import java.util.Objects;
+
 public class Food {
     private double price;
     private String foodName;
@@ -27,8 +29,16 @@ public class Food {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof Food)) return false;
+        if(this == obj) return true;
+        if(!(obj instanceof Food)) return false;
+
         Food other = (Food) obj;
-        return foodName.equals(other.foodName);
+        return Double.compare(price, other.price) == 0 &&
+                Objects.equals(foodName, other.foodName);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(foodName, price);
     }
 }
