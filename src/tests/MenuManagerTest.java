@@ -1,5 +1,6 @@
 
-package models;
+package tests;
+import models.*;
 
 public class MenuManagerTest {
 
