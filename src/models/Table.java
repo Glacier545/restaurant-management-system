@@ -18,7 +18,7 @@ class Table{
 
     public void occupy() {
         if (!isAvailable()) {
-            throw new IllegalStateException("This table is already occupied.");
+            throw new IllegalStateException("Table " + number + " is already occupied.");
         }
         this.status = TableStatus.OCCUPIED;
     }
