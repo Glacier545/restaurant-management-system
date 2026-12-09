@@ -14,14 +14,20 @@ public class DailyOrderSummary {
 
     public DailyOrderSummary(LocalDate date, List<Order> orders) {
         this.date = date;
-        this.totalOrders = orders.size();
+        this.totalOrders = 0;
         this.bestSeller = "No sales";
         this.totalItemsSold = 0;
 
         Map<String, Integer> itemCounts = new HashMap<>();
 
-        for (Order order : orders) {
-            for (OrderItem item : order.getItemsOrdered()) {
+        for(Order order : orders) {
+            if(!date.equals(order.getOrderDate())) {
+                continue;
+            }
+
+            totalOrders++;
+
+            for(OrderItem item : order.getItemsOrdered()) {
                 String foodName = item.getFood().getFoodName();
                 int quantity = item.getQuantity();
 
@@ -29,15 +35,13 @@ public class DailyOrderSummary {
                     foodName,
                     itemCounts.getOrDefault(foodName, 0) + quantity
                 );
-
                 totalItemsSold += quantity;
             }
         }
 
         int highestQuantity = 0;
-
-        for (Map.Entry<String, Integer> entry : itemCounts.entrySet()) {
-            if (entry.getValue() > highestQuantity) {
+        for(Map.Entry<String, Integer> entry : itemCounts.entrySet()) {
+            if(entry.getValue() > highestQuantity) {
                 highestQuantity = entry.getValue();
                 bestSeller = entry.getKey();
             }

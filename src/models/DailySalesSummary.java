@@ -12,10 +12,13 @@ public class DailySalesSummary {
     public DailySalesSummary(LocalDate date, List<Order> orders) {
         this.date = date;
         this.totalSales = 0;
-        this.totalOrders = orders.size();
+        this.totalOrders = 0;
 
-        for (Order order : orders) {
-            totalSales += order.computeTotalPrice();
+        for(Order order : orders) {
+            if(order.getOrderDate().equals(date)) {
+                totalOrders++;
+                totalSales += order.computeTotalPrice();
+            }
         }
     }
 
