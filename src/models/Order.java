@@ -28,6 +28,8 @@ public class Order {
     }
 
     public void addItem(Food food, int quantity) {
+        if(quantity <= 0) throw new IllegalArgumentException("Cannot add item with quantity of negative or zero.");
+
         for(OrderItem item : itemsOrdered) {
             if(item.getFood().equals(food)) {
                 item.addQuantity(quantity);
@@ -47,6 +49,8 @@ public class Order {
     }
 
     public void decreaseItemQuantity(Food food, int quantity) {
+        if(quantity <= 0) throw new IllegalArgumentException("Quantity cannot be negative or zero.");
+
         OrderItem target = null;
 
         for (OrderItem item : itemsOrdered) {
@@ -81,9 +85,15 @@ public class Order {
 
     @Override
     public String toString() {
+        int totalQuantity = 0;
+
+        for(OrderItem item : itemsOrdered) {
+            totalQuantity += item.getQuantity();
+        }
+
         return String.format(
-            "[ Order ID: %s | Customer Name: %s | Table No.: %d | Total Items Ordered: %d | Total Price: PHP%.2f ]",
-            orderId, customerName, tableNum, itemsOrdered.size(), computeTotalPrice()
+            "[ Order ID: %s | Customer Name: %s | Table No.: %d | Total Item Quantities Ordered: %d | Total Price: PHP%.2f ]",
+            orderId, customerName, tableNum, totalQuantity, computeTotalPrice()
         );
     }
 }
