@@ -27,7 +27,7 @@ class Table{
     }
 
     public void occupy() {
-        if (!isAvailable()) {
+        if (!isAvailable(status)) {
             throw new TableUnavailableException(this.number);
         }
         this.status = TableStatus.OCCUPIED;
