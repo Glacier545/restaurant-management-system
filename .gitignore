@@ -33,3 +33,5 @@ FinalProjectInstructions/
 
 # Temporary Office lock files (created when files are open)
 ~$*
+target/
+target/
