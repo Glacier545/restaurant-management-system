@@ -34,4 +34,7 @@ FinalProjectInstructions/
 # Temporary Office lock files (created when files are open)
 ~$*
 target/
+<<<<<<< HEAD
 target/
+=======
+>>>>>>> afd7742 (Restructure project to Maven standard layout)
