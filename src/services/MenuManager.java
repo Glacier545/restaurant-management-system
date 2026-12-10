@@ -1,5 +1,5 @@
-
 package services;
+
 import models.*;
 
 import java.util.ArrayList;
@@ -78,19 +78,20 @@ public class MenuManager {
         return Collections.unmodifiableList(menu);
     }
 
+    // TODO!!: Adapt this method for the GUI, not the console
     // Display the menu
-    public void displayMenu() {
-        if (menu.isEmpty()) {
-            System.out.println("The menu is currently empty.");
-            return;
-        }
+    // public void displayMenu() {
+    //     if (menu.isEmpty()) {
+    //         System.out.println("The menu is currently empty.");
+    //         return;
+    //     }
 
-        System.out.println(" RESTAURANT MENU ");
+    //     System.out.println(" RESTAURANT MENU ");
 
-        for (Food food : menu) {
-            System.out.println(food);
-        }
-    }
+    //     for (Food food : menu) {
+    //         System.out.println(food);
+    //     }
+    // }
 
     // Get the number of menu items
     public int getMenuSize() {
