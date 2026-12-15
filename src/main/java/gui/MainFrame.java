@@ -40,32 +40,26 @@ public class MainFrame extends javax.swing.JFrame {
         initComponents();
         setSize(1280, 800);
         setLocationRelativeTo(null);
-        
+
+        // give the teammates' panels the shared service first
+        salesReportPanel.setService(service);
+        ordersPanel.setService(service);
+
         contentPanel.setLayout(cards);
 
         dashboard = new Dashboard();
+        dashboard.setOnOrderSent(order -> {
+            service.addOrder(order);
+            ordersPanel.refresh();
+            salesReportPanel.refreshReports();
+        });
         contentPanel.add(dashboard, CARD_DASHBOARD);
-
-        cards.show(contentPanel, CARD_DASHBOARD);
-        contentPanel.add(createPlaceholder("Order History (coming soon)"), CARD_HISTORY);
+        contentPanel.add(ordersPanel, CARD_HISTORY);
+        contentPanel.add(salesReportPanel, CARD_REPORTS);
         contentPanel.add(createPlaceholder("Manage Tables (coming soon)"), CARD_TABLES);
 
-        javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
-        getContentPane().removeAll();
-        getContentPane().setLayout(new java.awt.BorderLayout());
-        tabs.addTab("Orders", ordersPanel);
-        tabs.addTab("Reports", salesReportPanel);
-        tabs.addChangeListener(e -> {
-            if(tabs.getSelectedComponent() == ordersPanel) ordersPanel.refresh();
-            if(tabs.getSelectedComponent() == salesReportPanel) salesReportPanel.refreshReports();
-        });
-        getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
-        pack();
-
-        salesReportPanel.setService(service);
-        ordersPanel.setService(service);
+        cards.show(contentPanel, CARD_DASHBOARD);
     }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -115,7 +109,7 @@ public class MainFrame extends javax.swing.JFrame {
         navsButtonPanel.add(btnNavHistory);
 
         navGroup.add(btnNavReport);
-        btnNavReport.setText("jToggleButton1");
+        btnNavReport.setText("Reports");
         btnNavReport.setPreferredSize(new java.awt.Dimension(140, 40));
         btnNavReport.addActionListener(this::btnNavReportActionPerformed);
         navsButtonPanel.add(btnNavReport);
@@ -141,6 +135,7 @@ public class MainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnNavDashboardActionPerformed
 
     private void btnNavHistoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavHistoryActionPerformed
+        ordersPanel.refresh();
         cards.show(contentPanel, CARD_HISTORY);
     }//GEN-LAST:event_btnNavHistoryActionPerformed
 
@@ -149,6 +144,7 @@ public class MainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnNavTablesActionPerformed
 
     private void btnNavReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavReportActionPerformed
+        salesReportPanel.refreshReports();
         cards.show(contentPanel, CARD_REPORTS);
     }//GEN-LAST:event_btnNavReportActionPerformed
 
