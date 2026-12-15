@@ -191,11 +191,9 @@ public class Dashboard extends javax.swing.JPanel {
             return;
         }
 
-        // 2. Customer name (default if left blank)
         String customer = txtCustomer.getText().trim();
         if (customer.isEmpty()) customer = "Walk-in";
 
-        // 3. Confirmation summary
         StringBuilder summary = new StringBuilder();
         summary.append("Table: ").append(table)
                .append("\nCustomer: ").append(customer).append("\n\n");
@@ -213,21 +211,19 @@ public class Dashboard extends javax.swing.JPanel {
                 "Send order?", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (choice != JOptionPane.OK_OPTION) return;
 
-        // 4. Build the final order (Order has no setOrderId, so make a new one)
         String id = String.format("ORD-%03d", orderCounter++);
         Order finalOrder = new Order(id, customer, table);
         for (OrderItem item : draft.getItemsOrdered()) {
             finalOrder.addItem(item.getFood(), item.getQuantity());
         }
 
-        // 5. Hand off
         if (onOrderSent != null) {
             onOrderSent.accept(finalOrder);
         } else {
             System.out.println("Order sent: " + finalOrder);
         }
 
-        // 6. Reset the screen
+
         draft = newDraft();
         cmbTable.setSelectedIndex(0);
         txtCustomer.setText("Walk-in");
