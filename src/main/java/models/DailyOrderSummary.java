@@ -21,9 +21,8 @@ public class DailyOrderSummary {
         Map<String, Integer> itemCounts = new HashMap<>();
 
         for(Order order : orders) {
-            if(!date.equals(order.getOrderDate())) {
-                continue;
-            }
+            if(!date.equals(order.getOrderDate())) continue;
+            if(order.getPreparationStatus() == OrderStatus.CANCELLED) continue;
 
             totalOrders++;
 

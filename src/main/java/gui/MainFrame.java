@@ -4,19 +4,24 @@
  */
 package gui;
 import com.formdev.flatlaf.FlatLightLaf;
+import services.*;
 /**
  *
  * @author shncb
  */
 public class MainFrame extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
     
     private static final String CARD_DASHBOARD = "dashboard";
+    private final RestaurantService service = new RestaurantService();
+    private SalesReportPanel salesReportPanel = new SalesReportPanel();
+    private OrdersPanel ordersPanel = new OrdersPanel();
+    
 
     private final java.awt.CardLayout cards = new java.awt.CardLayout();
     private Dashboard dashboard;
-    
+    private static final String CARD_REPORTS = "reports";
     private static final String CARD_HISTORY = "history";
     private static final String CARD_TABLES  = "tables";
     
@@ -44,6 +49,21 @@ public class MainFrame extends javax.swing.JFrame {
         cards.show(contentPanel, CARD_DASHBOARD);
         contentPanel.add(createPlaceholder("Order History (coming soon)"), CARD_HISTORY);
         contentPanel.add(createPlaceholder("Manage Tables (coming soon)"), CARD_TABLES);
+
+        javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
+        getContentPane().removeAll();
+        getContentPane().setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Orders", ordersPanel);
+        tabs.addTab("Reports", salesReportPanel);
+        tabs.addChangeListener(e -> {
+            if(tabs.getSelectedComponent() == ordersPanel) ordersPanel.refresh();
+            if(tabs.getSelectedComponent() == salesReportPanel) salesReportPanel.refreshReports();
+        });
+        getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
+        pack();
+
+        salesReportPanel.setService(service);
+        ordersPanel.setService(service);
     }
 
     /**
@@ -63,6 +83,7 @@ public class MainFrame extends javax.swing.JFrame {
         navsButtonPanel = new javax.swing.JPanel();
         btnNavDashboard = new javax.swing.JToggleButton();
         btnNavHistory = new javax.swing.JToggleButton();
+        btnNavReport = new javax.swing.JToggleButton();
         btnNavTables = new javax.swing.JToggleButton();
         contentPanel = new javax.swing.JPanel();
 
@@ -93,6 +114,12 @@ public class MainFrame extends javax.swing.JFrame {
         btnNavHistory.addActionListener(this::btnNavHistoryActionPerformed);
         navsButtonPanel.add(btnNavHistory);
 
+        navGroup.add(btnNavReport);
+        btnNavReport.setText("jToggleButton1");
+        btnNavReport.setPreferredSize(new java.awt.Dimension(140, 40));
+        btnNavReport.addActionListener(this::btnNavReportActionPerformed);
+        navsButtonPanel.add(btnNavReport);
+
         navGroup.add(btnNavTables);
         btnNavTables.setText("Tables");
         btnNavTables.setPreferredSize(new java.awt.Dimension(140, 40));
@@ -121,10 +148,19 @@ public class MainFrame extends javax.swing.JFrame {
         cards.show(contentPanel, CARD_TABLES);
     }//GEN-LAST:event_btnNavTablesActionPerformed
 
+    private void btnNavReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavReportActionPerformed
+        cards.show(contentPanel, CARD_REPORTS);
+    }//GEN-LAST:event_btnNavReportActionPerformed
+
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
+         */
         FlatLightLaf.setup();
         java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
     }
@@ -133,6 +169,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JPanel brandPanel;
     private javax.swing.JToggleButton btnNavDashboard;
     private javax.swing.JToggleButton btnNavHistory;
+    private javax.swing.JToggleButton btnNavReport;
     private javax.swing.JToggleButton btnNavTables;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JPanel headerPanel;
