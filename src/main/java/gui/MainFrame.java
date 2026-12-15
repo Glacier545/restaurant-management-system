@@ -4,19 +4,43 @@
  */
 package gui;
 import com.formdev.flatlaf.FlatLightLaf;
+import services.*;
 /**
  *
  * @author shncb
  */
 public class MainFrame extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
+    private final RestaurantService service = new RestaurantService();
+    private SalesReportPanel salesReportPanel = new SalesReportPanel();
+    private OrdersPanel ordersPanel = new OrdersPanel();
 
     /**
      * Creates new form MainFrame
      */
     public MainFrame() {
         initComponents();
+
+        javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
+        getContentPane().removeAll();
+        getContentPane().setLayout(new java.awt.BorderLayout());
+        tabs.addTab("Order", dashboard2);
+        tabs.addTab("Orders", ordersPanel);
+        tabs.addTab("Reports", salesReportPanel);
+        tabs.addChangeListener(e -> {
+            if(tabs.getSelectedComponent() == ordersPanel) ordersPanel.refresh();
+            if(tabs.getSelectedComponent() == salesReportPanel) salesReportPanel.refreshReports();
+        });
+        getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
+        pack();
+
+        salesReportPanel.setService(service);
+        ordersPanel.setService(service);
+        dashboard2.setOnOrderSent(order -> {
+            service.addOrder(order);
+            ordersPanel.refresh();
+        });
     }
 
     /**
@@ -44,7 +68,7 @@ public class MainFrame extends javax.swing.JFrame {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
          */
         FlatLightLaf.setup();
         try {

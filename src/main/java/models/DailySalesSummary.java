@@ -15,10 +15,11 @@ public class DailySalesSummary {
         this.totalOrders = 0;
 
         for(Order order : orders) {
-            if(order.getOrderDate().equals(date)) {
-                totalOrders++;
-                totalSales += order.computeTotalPrice();
-            }
+            if(!order.getOrderDate().equals(date)) continue;
+            if(order.getPreparationStatus() == OrderStatus.CANCELLED) continue;
+
+            totalOrders++;
+            totalSales += order.computeTotalPrice();
         }
     }
 
