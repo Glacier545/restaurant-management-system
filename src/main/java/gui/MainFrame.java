@@ -12,37 +12,54 @@ import services.*;
 public class MainFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
+    
+    private static final String CARD_DASHBOARD = "dashboard";
     private final RestaurantService service = new RestaurantService();
     private SalesReportPanel salesReportPanel = new SalesReportPanel();
     private OrdersPanel ordersPanel = new OrdersPanel();
+    
 
+    private final java.awt.CardLayout cards = new java.awt.CardLayout();
+    private Dashboard dashboard;
+    private static final String CARD_REPORTS = "reports";
+    private static final String CARD_HISTORY = "history";
+    private static final String CARD_TABLES  = "tables";
+    
+    private javax.swing.JPanel createPlaceholder(String text) {
+        javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        javax.swing.JLabel label = new javax.swing.JLabel(text);
+        label.setFont(label.getFont().deriveFont(java.awt.Font.BOLD, 24f));
+        label.setForeground(java.awt.Color.GRAY);
+        panel.add(label);
+        return panel;
+    }
     /**
      * Creates new form MainFrame
      */
     public MainFrame() {
         initComponents();
+        setSize(1280, 800);
+        setLocationRelativeTo(null);
 
-        javax.swing.JTabbedPane tabs = new javax.swing.JTabbedPane();
-        getContentPane().removeAll();
-        getContentPane().setLayout(new java.awt.BorderLayout());
-        tabs.addTab("Order", dashboard2);
-        tabs.addTab("Orders", ordersPanel);
-        tabs.addTab("Reports", salesReportPanel);
-        tabs.addChangeListener(e -> {
-            if(tabs.getSelectedComponent() == ordersPanel) ordersPanel.refresh();
-            if(tabs.getSelectedComponent() == salesReportPanel) salesReportPanel.refreshReports();
-        });
-        getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
-        pack();
-
+        // give the teammates' panels the shared service first
         salesReportPanel.setService(service);
         ordersPanel.setService(service);
-        dashboard2.setOnOrderSent(order -> {
+
+        contentPanel.setLayout(cards);
+
+        dashboard = new Dashboard();
+        dashboard.setOnOrderSent(order -> {
             service.addOrder(order);
             ordersPanel.refresh();
+            salesReportPanel.refreshReports();
         });
-    }
+        contentPanel.add(dashboard, CARD_DASHBOARD);
+        contentPanel.add(ordersPanel, CARD_HISTORY);
+        contentPanel.add(salesReportPanel, CARD_REPORTS);
+        contentPanel.add(createPlaceholder("Manage Tables (coming soon)"), CARD_TABLES);
 
+        cards.show(contentPanel, CARD_DASHBOARD);
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -52,14 +69,84 @@ public class MainFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        dashboard1 = new gui.Dashboard();
-        dashboard2 = new gui.Dashboard();
+        navGroup = new javax.swing.ButtonGroup();
+        headerPanel = new javax.swing.JPanel();
+        brandPanel = new javax.swing.JPanel();
+        lblLogo = new javax.swing.JLabel();
+        lblTitle = new javax.swing.JLabel();
+        navsButtonPanel = new javax.swing.JPanel();
+        btnNavDashboard = new javax.swing.JToggleButton();
+        btnNavHistory = new javax.swing.JToggleButton();
+        btnNavReport = new javax.swing.JToggleButton();
+        btnNavTables = new javax.swing.JToggleButton();
+        contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        getContentPane().add(dashboard2, java.awt.BorderLayout.CENTER);
+        setMinimumSize(new java.awt.Dimension(1100, 650));
+
+        headerPanel.setPreferredSize(new java.awt.Dimension(100, 70));
+        headerPanel.setLayout(new java.awt.BorderLayout());
+
+        lblLogo.setText("logo");
+        brandPanel.add(lblLogo);
+
+        lblTitle.setText("wow restaurant");
+        brandPanel.add(lblTitle);
+
+        headerPanel.add(brandPanel, java.awt.BorderLayout.LINE_START);
+
+        navGroup.add(btnNavDashboard);
+        btnNavDashboard.setSelected(true);
+        btnNavDashboard.setText("Dashboard");
+        btnNavDashboard.setPreferredSize(new java.awt.Dimension(140, 40));
+        btnNavDashboard.addActionListener(this::btnNavDashboardActionPerformed);
+        navsButtonPanel.add(btnNavDashboard);
+
+        navGroup.add(btnNavHistory);
+        btnNavHistory.setText("Orders");
+        btnNavHistory.setPreferredSize(new java.awt.Dimension(140, 40));
+        btnNavHistory.addActionListener(this::btnNavHistoryActionPerformed);
+        navsButtonPanel.add(btnNavHistory);
+
+        navGroup.add(btnNavReport);
+        btnNavReport.setText("Reports");
+        btnNavReport.setPreferredSize(new java.awt.Dimension(140, 40));
+        btnNavReport.addActionListener(this::btnNavReportActionPerformed);
+        navsButtonPanel.add(btnNavReport);
+
+        navGroup.add(btnNavTables);
+        btnNavTables.setText("Tables");
+        btnNavTables.setPreferredSize(new java.awt.Dimension(140, 40));
+        btnNavTables.addActionListener(this::btnNavTablesActionPerformed);
+        navsButtonPanel.add(btnNavTables);
+
+        headerPanel.add(navsButtonPanel, java.awt.BorderLayout.CENTER);
+
+        getContentPane().add(headerPanel, java.awt.BorderLayout.PAGE_START);
+
+        contentPanel.setLayout(new java.awt.CardLayout());
+        getContentPane().add(contentPanel, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnNavDashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavDashboardActionPerformed
+        cards.show(contentPanel, CARD_DASHBOARD);
+    }//GEN-LAST:event_btnNavDashboardActionPerformed
+
+    private void btnNavHistoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavHistoryActionPerformed
+        ordersPanel.refresh();
+        cards.show(contentPanel, CARD_HISTORY);
+    }//GEN-LAST:event_btnNavHistoryActionPerformed
+
+    private void btnNavTablesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavTablesActionPerformed
+        cards.show(contentPanel, CARD_TABLES);
+    }//GEN-LAST:event_btnNavTablesActionPerformed
+
+    private void btnNavReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavReportActionPerformed
+        salesReportPanel.refreshReports();
+        cards.show(contentPanel, CARD_REPORTS);
+    }//GEN-LAST:event_btnNavReportActionPerformed
 
     /**
      * @param args the command line arguments
@@ -71,24 +158,20 @@ public class MainFrame extends javax.swing.JFrame {
          * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
          */
         FlatLightLaf.setup();
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private gui.Dashboard dashboard1;
-    private gui.Dashboard dashboard2;
+    private javax.swing.JPanel brandPanel;
+    private javax.swing.JToggleButton btnNavDashboard;
+    private javax.swing.JToggleButton btnNavHistory;
+    private javax.swing.JToggleButton btnNavReport;
+    private javax.swing.JToggleButton btnNavTables;
+    private javax.swing.JPanel contentPanel;
+    private javax.swing.JPanel headerPanel;
+    private javax.swing.JLabel lblLogo;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.ButtonGroup navGroup;
+    private javax.swing.JPanel navsButtonPanel;
     // End of variables declaration//GEN-END:variables
 }
