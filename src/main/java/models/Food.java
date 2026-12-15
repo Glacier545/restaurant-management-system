@@ -5,10 +5,17 @@ import java.util.Objects;
 public class Food {
     private double price;
     private String foodName;
+    private String imagePath;
 
     public Food(float price, String foodName) {
         this.price = price;
         this.foodName = foodName;
+    }
+
+    public Food(float price, String foodName, String imagePath) {
+        this.price = price;
+        this.foodName = foodName;
+        this.imagePath = imagePath;
     }
 
     public double getPrice() { return price; }
@@ -19,6 +26,11 @@ public class Food {
     public String getFoodName() { return foodName; }
     public void setFoodName(String foodName) {
         this.foodName = foodName;
+    }
+
+    public String getImagePath() { return imagePath; }
+    public void getImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     @Override
