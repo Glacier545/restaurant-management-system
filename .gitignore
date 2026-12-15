@@ -34,11 +34,6 @@ FinalProjectInstructions/
 # Temporary Office lock files (created when files are open)
 ~$*
 
-<<<<<<< HEAD
-=======
-.idea/
-.vscode/
->>>>>>> 1db5983749116784fd32d691c2b20571f2a954f2
 target/
 target/
 
