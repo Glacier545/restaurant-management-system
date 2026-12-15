@@ -4,11 +4,17 @@
  */
 package gui;
 
+import models.*;
+import services.*;
+
+import java.time.*;
 /**
  *
  * @author admin
  */
 public class SalesReportPanel extends javax.swing.JPanel {
+
+   private RestaurantService service;
 
    /**
     * Creates new form SalesReportPanel
@@ -16,6 +22,20 @@ public class SalesReportPanel extends javax.swing.JPanel {
    public SalesReportPanel() {
       initComponents();
    }
+
+   public void setService(RestaurantService service) {
+      this.service = service;
+      showReport(LocalDate.now());
+   }
+
+   private void showReport(LocalDate date) {
+      if(service == null) return;
+
+      DailySalesSummary sales  = service.createDailySalesSummary(date);
+      DailyOrderSummary orders = service.createDailyOrderSummary(date);
+
+      // TODO: set the five labels from `sales` and `orders`
+    }
 
    /**
     * This method is called from within the constructor to initialize the form.
