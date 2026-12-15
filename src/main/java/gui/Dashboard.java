@@ -3,8 +3,19 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
  */
 package gui;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
+import javax.swing.SwingConstants;
+import javax.swing.BorderFactory;
 import models.MenuData;
 import models.Order;
+import models.OrderItem;
+import java.util.function.Consumer;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -18,11 +29,73 @@ public class Dashboard extends javax.swing.JPanel {
      */
     public Dashboard() {
         initComponents();
-        draft = new Order("DRAFT", "Walk-in", 1);
-        FoodGridPanel grid = new FoodGridPanel(MenuData.getMenu(), food -> System.out.println("Added: " + food.getFoodName()));
-        menuPanel.add(grid, java.awt.BorderLayout.CENTER);
-        menuPanel.revalidate();
+ 
+        orderListPanel.setLayout(new BoxLayout(orderListPanel, BoxLayout.Y_AXIS));
+        jScrollPane1.getVerticalScrollBar().setUnitIncrement(16);
+
+        draft = newDraft();
+
+        FoodGridPanel grid = new FoodGridPanel(MenuData.getMenu(), food -> {
+            draft.addItem(food, 1);
+            refreshOrder();
+        });
+        menuPanel.add(grid, BorderLayout.CENTER);
+
+        refreshOrder();
     }
+    
+    private Order newDraft() {
+        return new Order("DRAFT", "Walk-in", 1);
+    }
+    
+    private int getSelectedTable() {
+        if (cmbTable.getSelectedIndex() <= 0) {
+            return -1;
+        }
+        return Integer.parseInt(cmbTable.getSelectedItem().toString());
+    }
+
+    // Lets another screen (your teammate's table screen) pick the table
+    public void setSelectedTable(int number) {
+        cmbTable.setSelectedItem(String.valueOf(number));
+    }
+
+    private Consumer<Order> onOrderSent; 
+    private int orderCounter = 1;       
+
+    public void setOnOrderSent(Consumer<Order> listener) {
+        this.onOrderSent = listener;
+    }
+
+    private void refreshOrder() {
+        System.out.println("Table: " + getSelectedTable());
+        orderListPanel.removeAll();
+
+        if (draft.getItemsOrdered().isEmpty()) {
+            JLabel empty = new JLabel("No items yet. Tap a dish to add it.", SwingConstants.CENTER);
+            empty.setForeground(new Color(0x9CA3AF));
+            empty.setAlignmentX(Component.CENTER_ALIGNMENT);
+            empty.setBorder(BorderFactory.createEmptyBorder(40, 0, 0, 0));
+            orderListPanel.add(empty);
+        } else {
+            for (OrderItem item : draft.getItemsOrdered()) {
+                orderListPanel.add(new OrderRow(
+                    item,
+                    () -> { draft.addItem(item.getFood(), 1);              refreshOrder(); },
+                    () -> { draft.decreaseItemQuantity(item.getFood(), 1); refreshOrder(); },
+                    () -> { draft.removeItem(item.getFood());              refreshOrder(); }
+                ));
+            }
+        }
+
+        orderListPanel.add(Box.createVerticalGlue()); // keeps rows at the top
+
+        totalLabel.setText(String.format("Total: PHP %.2f", draft.computeTotalPrice()));
+
+        orderListPanel.revalidate();
+        orderListPanel.repaint();
+    }
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -63,7 +136,7 @@ public class Dashboard extends javax.swing.JPanel {
         txtCustomer.addActionListener(this::txtCustomerActionPerformed);
         headerPanel.add(txtCustomer, java.awt.BorderLayout.CENTER);
 
-        cmbTable.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6", "Item 7", "Item 8", "Item 9", "Item 10" }));
+        cmbTable.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select table", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" }));
         headerPanel.add(cmbTable, java.awt.BorderLayout.PAGE_END);
 
         sidePanel.add(headerPanel, java.awt.BorderLayout.PAGE_START);
@@ -83,15 +156,17 @@ public class Dashboard extends javax.swing.JPanel {
 
         sidePanel.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
-        footerPanel.setLayout(new java.awt.GridLayout());
+        footerPanel.setLayout(new java.awt.GridLayout(1, 0));
 
         totalLabel.setText("Total: PHP 0.00");
         footerPanel.add(totalLabel);
 
         btnSend.setText("Send Order");
+        btnSend.addActionListener(this::btnSendActionPerformed);
         footerPanel.add(btnSend);
 
         btnClear.setText("Clear");
+        btnClear.addActionListener(this::btnClearActionPerformed);
         footerPanel.add(btnClear);
 
         sidePanel.add(footerPanel, java.awt.BorderLayout.PAGE_END);
@@ -102,6 +177,70 @@ public class Dashboard extends javax.swing.JPanel {
     private void txtCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCustomerActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtCustomerActionPerformed
+
+    private void btnSendActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendActionPerformed
+        if (draft.getItemsOrdered().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Add at least one item first.",
+                    "Empty order", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int table = getSelectedTable();
+        if (table == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a table.",
+                    "No table selected", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // 2. Customer name (default if left blank)
+        String customer = txtCustomer.getText().trim();
+        if (customer.isEmpty()) customer = "Walk-in";
+
+        // 3. Confirmation summary
+        StringBuilder summary = new StringBuilder();
+        summary.append("Table: ").append(table)
+               .append("\nCustomer: ").append(customer).append("\n\n");
+        for (OrderItem item : draft.getItemsOrdered()) {
+            summary.append(item.getQuantity()).append(" x ")
+                   .append(item.getFood().getFoodName())
+                   .append("  -  PHP ")
+                   .append(String.format("%.2f", item.getItemPriceTotal()))
+                   .append("\n");
+        }
+        summary.append("\nTotal: PHP ")
+               .append(String.format("%.2f", draft.computeTotalPrice()));
+
+        int choice = JOptionPane.showConfirmDialog(this, summary.toString(),
+                "Send order?", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) return;
+
+        // 4. Build the final order (Order has no setOrderId, so make a new one)
+        String id = String.format("ORD-%03d", orderCounter++);
+        Order finalOrder = new Order(id, customer, table);
+        for (OrderItem item : draft.getItemsOrdered()) {
+            finalOrder.addItem(item.getFood(), item.getQuantity());
+        }
+
+        // 5. Hand off
+        if (onOrderSent != null) {
+            onOrderSent.accept(finalOrder);
+        } else {
+            System.out.println("Order sent: " + finalOrder);
+        }
+
+        // 6. Reset the screen
+        draft = newDraft();
+        cmbTable.setSelectedIndex(0);
+        txtCustomer.setText("Walk-in");
+        refreshOrder();
+
+        JOptionPane.showMessageDialog(this, "Order " + id + " sent!");
+    }//GEN-LAST:event_btnSendActionPerformed
+
+    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
+        draft = newDraft();
+        cmbTable.setSelectedIndex(0);
+        refreshOrder();
+    }//GEN-LAST:event_btnClearActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
