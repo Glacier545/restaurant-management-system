@@ -1,6 +1,6 @@
 package models;
 
-enum TableStatus {
+public enum TableStatus {
     AVAILABLE("Available"),
     OCCUPIED("Occupied");
 

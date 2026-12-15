@@ -4,7 +4,7 @@ import exceptions.TableUnavailableException;
 import exceptions.InvalidInputException;
 
 // table class
-class Table{
+public class Table{
     int number;
     int capacity;
     TableStatus status;
@@ -35,6 +35,14 @@ class Table{
 
     public void release() {
         this.status = TableStatus.AVAILABLE;
+    }
+
+    // Change the seating capacity (must stay positive).
+    public void setCapacity(int capacity) {
+        if (capacity <= 0) {
+            throw new InvalidInputException("Capacity must be positive.");
+        }
+        this.capacity = capacity;
     }
 
     public int getNumber() { return number; }
