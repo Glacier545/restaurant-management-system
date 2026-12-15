@@ -4,6 +4,7 @@
  */
 package gui;
 import models.MenuData;
+import models.Order;
 
 /**
  *
@@ -11,11 +12,13 @@ import models.MenuData;
  */
 public class Dashboard extends javax.swing.JPanel {
 
+    private Order draft;
     /**
      * Creates new form Dashboard
      */
     public Dashboard() {
         initComponents();
+        draft = new Order("DRAFT", "Walk-in", 1);
         FoodGridPanel grid = new FoodGridPanel(MenuData.getMenu(), food -> System.out.println("Added: " + food.getFoodName()));
         menuPanel.add(grid, java.awt.BorderLayout.CENTER);
         menuPanel.revalidate();
