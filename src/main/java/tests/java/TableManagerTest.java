@@ -1,4 +1,4 @@
-package tests;
+package tests.java;
 
 import exceptions.EntityInUseException;
 import exceptions.InvalidInputException;
