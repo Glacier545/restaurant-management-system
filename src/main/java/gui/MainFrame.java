@@ -13,8 +13,8 @@ public class MainFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
     private final RestaurantService service = new RestaurantService();
-    SalesReportPanel salesReportPanel = new SalesReportPanel();
-    OrdersPanel ordersPanel = new OrdersPanel();
+    private SalesReportPanel salesReportPanel = new SalesReportPanel();
+    private OrdersPanel ordersPanel = new OrdersPanel();
 
     /**
      * Creates new form MainFrame
@@ -28,12 +28,19 @@ public class MainFrame extends javax.swing.JFrame {
         tabs.addTab("Order", dashboard2);
         tabs.addTab("Orders", ordersPanel);
         tabs.addTab("Reports", salesReportPanel);
+        tabs.addChangeListener(e -> {
+            if(tabs.getSelectedComponent() == ordersPanel) ordersPanel.refresh();
+            if(tabs.getSelectedComponent() == salesReportPanel) salesReportPanel.refreshReports();
+        });
         getContentPane().add(tabs, java.awt.BorderLayout.CENTER);
-        revalidate();
+        pack();
 
         salesReportPanel.setService(service);
         ordersPanel.setService(service);
-        dashboard2.setOnOrderSent(service::addOrder);
+        dashboard2.setOnOrderSent(order -> {
+            service.addOrder(order);
+            ordersPanel.refresh();
+        });
     }
 
     /**

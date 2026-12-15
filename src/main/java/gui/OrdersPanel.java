@@ -15,11 +15,33 @@ import javax.swing.*;
  */
 public class OrdersPanel extends javax.swing.JPanel {
 
+    private RestaurantService service;
+    private final OrderTableModel model = new OrderTableModel();
+
     /**
     * Creates new form OrdersPanel
     */
     public OrdersPanel() {
         initComponents();
+        statusCmb.setModel(new DefaultComboBoxModel<>(new String[] {
+            "Pending", "Preparing", "Ready", "Served", "Paid", "Cancelled"
+        }));
+        ordersTable.setModel(model);
+    }
+
+    public void setService(RestaurantService service) {
+        this.service = service;
+        refresh();
+    }
+
+    public void refresh() {
+        if (service == null) return;
+        List<Order> active = new ArrayList<>();
+        for (Order o : service.getOrders()) {
+            OrderStatus s = o.getPreparationStatus();
+            if (s != OrderStatus.PAID && s != OrderStatus.CANCELLED) active.add(o);
+        }
+        model.setOrders(active);
     }
 
     /**
@@ -32,11 +54,13 @@ public class OrdersPanel extends javax.swing.JPanel {
     private void initComponents() {
 
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        ordersTable = new javax.swing.JTable();
+        statusCmb = new javax.swing.JComboBox<>();
+        updateBtn = new javax.swing.JButton();
 
         jScrollPane1.setPreferredSize(new java.awt.Dimension(680, 450));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        ordersTable.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -47,14 +71,30 @@ public class OrdersPanel extends javax.swing.JPanel {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        ordersTable.setMaximumSize(new java.awt.Dimension(32767, 32767));
+        ordersTable.setPreferredSize(new java.awt.Dimension(680, 450));
+        ordersTable.setShowGrid(true);
+        jScrollPane1.setViewportView(ordersTable);
+
+        statusCmb.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        statusCmb.setMaximumSize(new java.awt.Dimension(193, 30));
+
+        updateBtn.setText("Update");
+        updateBtn.addActionListener(this::updateBtnActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(205, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(32, 32, 32)
+                        .addComponent(updateBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(statusCmb, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 481, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -62,14 +102,39 @@ public class OrdersPanel extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 324, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(statusCmb, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(updateBtn))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 324, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(120, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void updateBtnActionPerformed(java.awt.event.ActionEvent evt) {
+        int row = ordersTable.getSelectedRow();
+        if(row < 0) {
+            JOptionPane.showMessageDialog(this, "Select an order first.",
+                    "No selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Order order = model.getOrderAt(row);
+        OrderStatus next = OrderStatus.values()[statusCmb.getSelectedIndex()];
+        if(!service.changeStatus(order.getOrderId(), next)) {
+            JOptionPane.showMessageDialog(this,
+                    "Cannot change " + order.getPreparationStatus() + " to " + next,
+                    "Invalid transition", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        refresh();
+    }                                         
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JTable ordersTable;
+    private javax.swing.JComboBox<String> statusCmb;
+    private javax.swing.JButton updateBtn;
     // End of variables declaration//GEN-END:variables
 }

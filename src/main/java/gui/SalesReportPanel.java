@@ -34,12 +34,14 @@ public class SalesReportPanel extends javax.swing.JPanel {
        refreshReports();
    }
 
-   private void refreshReports() {
+   public void refreshReports() {
        if(service == null) return;
 
        // one row per date that has orders, newest first
        TreeSet<LocalDate> dates = new TreeSet<>(Comparator.reverseOrder());
-       for (Order o : service.getOrders()) dates.add(o.getOrderDate());
+       for(Order o : service.getOrders()) {
+           if(o.getPreparationStatus() != OrderStatus.CANCELLED) dates.add(o.getOrderDate());
+       }
 
        List<Object[]> rows = new ArrayList<>();
        for(LocalDate d : dates) {
@@ -55,8 +57,8 @@ public class SalesReportPanel extends javax.swing.JPanel {
 
            rows.add(new Object[] {
                d,
-               sales.getTotalOrders(),
                orders.getTotalItemsSold(),
+               sales.getTotalOrders(),
                String.format("PHP %.2f", sales.getTotalSales()),
                best,
                pic

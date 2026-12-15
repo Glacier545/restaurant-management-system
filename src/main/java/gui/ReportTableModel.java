@@ -5,7 +5,7 @@ import javax.swing.table.AbstractTableModel;
 import java.util.*;
 
 public class ReportTableModel extends AbstractTableModel {
-    private final String[] cols = {"Date", "Orders", "Items Sold", "Total Sales", "Bestseller", "Photo"};
+    private final String[] cols = {"Date", "Total Items Sold", "Total Orders", "Total Sales", "Best Seller", "Photo"};
     private List<Object[]> rows = new ArrayList<>();
 
     public void setRows(List<Object[]> rows) {
