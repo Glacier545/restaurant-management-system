@@ -47,6 +47,11 @@ public class RestaurantService {
         return order != null && order.setPreparationStatus(newStatus);
     }
 
+    public void addOrder(Order order) {
+        if (order == null) return;
+        orders.put(order.getOrderId(), order);
+    }
+
     public boolean cancelOrder(String orderId) {
         return changeStatus(orderId, OrderStatus.CANCELLED);
     }
