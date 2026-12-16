@@ -48,6 +48,26 @@ public class TableManager {
         }
     }
 
+    // Derive every table's status from its active orders.
+    public void syncStatusesFromOrders() {
+        Set<Integer> busy = new HashSet<>();
+
+        for (Order order : restaurantService.getOrders()) {
+            OrderStatus s = order.getPreparationStatus();
+            if (s != OrderStatus.PAID && s != OrderStatus.CANCELLED) {
+                busy.add(order.getTableNum());
+            }
+        }
+
+        for (Table table : tables.values()) {
+            boolean shouldBeBusy = busy.contains(table.getNumber());
+            boolean isBusy = table.getStatus() == TableStatus.OCCUPIED;
+
+            if (shouldBeBusy && !isBusy)      table.occupy();
+            else if (!shouldBeBusy && isBusy) table.release();
+        }
+    }
+
     // Delete a table, unless an active order is still using it.
     public void removeTable(int number) {
         requireTable(number);

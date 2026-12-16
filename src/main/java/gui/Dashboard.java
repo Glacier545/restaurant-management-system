@@ -29,7 +29,7 @@ public class Dashboard extends javax.swing.JPanel {
      */
     public Dashboard() {
         initComponents();
- 
+
         orderListPanel.setLayout(new BoxLayout(orderListPanel, BoxLayout.Y_AXIS));
         jScrollPane1.getVerticalScrollBar().setUnitIncrement(16);
 
@@ -43,11 +43,11 @@ public class Dashboard extends javax.swing.JPanel {
 
         refreshOrder();
     }
-    
+
     private Order newDraft() {
         return new Order("DRAFT", "Walk-in", 1);
     }
-    
+
     private int getSelectedTable() {
         if (cmbTable.getSelectedIndex() <= 0) {
             return -1;
@@ -60,8 +60,28 @@ public class Dashboard extends javax.swing.JPanel {
         cmbTable.setSelectedItem(String.valueOf(number));
     }
 
-    private Consumer<Order> onOrderSent; 
-    private int orderCounter = 1;       
+    // Rebuild the table dropdown from the real tables.
+    public void setTableNumbers(java.util.List<Integer> numbers) {
+        String previous = cmbTable.getSelectedIndex() > 0
+                ? (String) cmbTable.getSelectedItem() : null;
+
+        javax.swing.DefaultComboBoxModel<String> m = new javax.swing.DefaultComboBoxModel<>();
+        m.addElement("Select table");
+        for (Integer n : numbers) m.addElement(String.valueOf(n));
+        cmbTable.setModel(m);
+
+        if (previous != null) {
+            for (int i = 1; i < m.getSize(); i++) {
+                if (previous.equals(m.getElementAt(i))) {
+                    cmbTable.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+    }
+
+    private Consumer<Order> onOrderSent;
+    private int orderCounter = 1;
 
     public void setOnOrderSent(Consumer<Order> listener) {
         this.onOrderSent = listener;
@@ -95,7 +115,7 @@ public class Dashboard extends javax.swing.JPanel {
         orderListPanel.revalidate();
         orderListPanel.repaint();
     }
-    
+
 
     /**
      * This method is called from within the constructor to initialize the form.

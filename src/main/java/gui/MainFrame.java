@@ -35,6 +35,16 @@ public class MainFrame extends javax.swing.JFrame {
         panel.add(label);
         return panel;
     }
+    // END
+
+    private void syncTableChoices() {
+        java.util.List<Integer> numbers = new java.util.ArrayList<>();
+        for (models.Table t : tableManagerService.getTables()) {
+            numbers.add(t.getNumber());
+        }
+        dashboard.setTableNumbers(numbers);
+    }
+
     /**
      * Creates new form MainFrame
      */
@@ -47,14 +57,28 @@ public class MainFrame extends javax.swing.JFrame {
         salesReportPanel.setService(restaurantService);
         ordersPanel.setService(restaurantService);
 
+        // Seed existing tables into database
+        tableManagerService.addTable(1, 4);
+        tableManagerService.addTable(2, 4);
+        tableManagerService.addTable(3, 6);
+        tableManagerService.addTable(4, 4);
+        tableManagerService.addTable(5, 4);
+        tableManagerService.addTable(6, 6);
+        tableManagerService.addTable(7, 8);
+        tableManagerService.addTable(8, 8);
+        manageTablePanel.refreshTable();
+
         contentPanel.setLayout(cards);
 
         dashboard = new Dashboard();
         dashboard.setOnOrderSent(order -> {
             restaurantService.addOrder(order);
+            manageTablePanel.refreshTable();
             ordersPanel.refresh();
             salesReportPanel.refreshReports();
         });
+        syncTableChoices();
+
         contentPanel.add(dashboard, CARD_DASHBOARD);
         contentPanel.add(ordersPanel, CARD_HISTORY);
         contentPanel.add(salesReportPanel, CARD_REPORTS);
@@ -92,7 +116,7 @@ public class MainFrame extends javax.swing.JFrame {
         lblLogo.setText("logo");
         brandPanel.add(lblLogo);
 
-        lblTitle.setText("wow restaurant");
+        lblTitle.setText("Casa de Calbo");
         brandPanel.add(lblTitle);
 
         headerPanel.add(brandPanel, java.awt.BorderLayout.LINE_START);
@@ -133,6 +157,7 @@ public class MainFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnNavDashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavDashboardActionPerformed
+        syncTableChoices();
         cards.show(contentPanel, CARD_DASHBOARD);
     }//GEN-LAST:event_btnNavDashboardActionPerformed
 

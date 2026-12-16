@@ -140,6 +140,7 @@ public class ManageTablePanel extends JPanel {
 
     // Reload every row from the TableManager.
     public void refreshTable() {
+        manager.syncStatusesFromOrders();
         int selectedNumber = -1;
         if (grid.getSelectedRow() != -1) {
             selectedNumber = (Integer) model.getValueAt(grid.getSelectedRow(), 0);
@@ -214,9 +215,14 @@ public class ManageTablePanel extends JPanel {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             TableManager manager = new TableManager(new services.RestaurantService());
-            manager.addTable(1, 2);
+            manager.addTable(1, 4);
             manager.addTable(2, 4);
             manager.addTable(3, 6);
+            manager.addTable(4, 4);
+            manager.addTable(5, 4);
+            manager.addTable(6, 6);
+            manager.addTable(7, 8);
+            manager.addTable(8, 8);
 
             JFrame frame = new JFrame("Manage Table - preview");
             frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
