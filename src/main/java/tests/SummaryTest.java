@@ -1,4 +1,4 @@
-package tests.java;
+package tests;
 
 import models.*;
 
@@ -9,7 +9,7 @@ import java.util.List;
 public class SummaryTest {
 
     public static void main(String[] args) {
-        
+
         Food burger = new Food(120, "Burger");
         Food fries = new Food(60, "Fries");
 

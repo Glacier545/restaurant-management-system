@@ -1,10 +1,11 @@
-package tests.java;
+package tests;
 
 import exceptions.EntityInUseException;
 import exceptions.InvalidInputException;
 import exceptions.TableUnavailableException;
 import models.*;
-import services.*;
+import services.RestaurantService;
+import services.TableManager;
 
 // Plain-Java test (same style as SummaryTest): run main() and read PASS / FAIL.
 public class TableManagerTest {
