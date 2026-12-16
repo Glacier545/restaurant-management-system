@@ -66,6 +66,7 @@ public class MainFrame extends javax.swing.JFrame {
         tableManagerService.addTable(6, 6);
         tableManagerService.addTable(7, 8);
         tableManagerService.addTable(8, 8);
+        SampleData.seedOrders(restaurantService);
         manageTablePanel.refreshTable();
 
         contentPanel.setLayout(cards);
