@@ -12,19 +12,21 @@ import services.*;
 public class MainFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
-    
+
     private static final String CARD_DASHBOARD = "dashboard";
-    private final RestaurantService service = new RestaurantService();
+    private final RestaurantService restaurantService = new RestaurantService();
     private SalesReportPanel salesReportPanel = new SalesReportPanel();
     private OrdersPanel ordersPanel = new OrdersPanel();
-    
+    private TableManager tableManagerService = new TableManager(restaurantService);
+    private ManageTablePanel manageTablePanel = new ManageTablePanel(tableManagerService);
 
     private final java.awt.CardLayout cards = new java.awt.CardLayout();
     private Dashboard dashboard;
     private static final String CARD_REPORTS = "reports";
     private static final String CARD_HISTORY = "history";
     private static final String CARD_TABLES  = "tables";
-    
+
+    // UNUSED CODE, FOR DEPRECATION
     private javax.swing.JPanel createPlaceholder(String text) {
         javax.swing.JPanel panel = new javax.swing.JPanel(new java.awt.GridBagLayout());
         javax.swing.JLabel label = new javax.swing.JLabel(text);
@@ -42,21 +44,21 @@ public class MainFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
 
         // give the teammates' panels the shared service first
-        salesReportPanel.setService(service);
-        ordersPanel.setService(service);
+        salesReportPanel.setService(restaurantService);
+        ordersPanel.setService(restaurantService);
 
         contentPanel.setLayout(cards);
 
         dashboard = new Dashboard();
         dashboard.setOnOrderSent(order -> {
-            service.addOrder(order);
+            restaurantService.addOrder(order);
             ordersPanel.refresh();
             salesReportPanel.refreshReports();
         });
         contentPanel.add(dashboard, CARD_DASHBOARD);
         contentPanel.add(ordersPanel, CARD_HISTORY);
         contentPanel.add(salesReportPanel, CARD_REPORTS);
-        contentPanel.add(createPlaceholder("Manage Tables (coming soon)"), CARD_TABLES);
+        contentPanel.add(manageTablePanel, CARD_TABLES);
 
         cards.show(contentPanel, CARD_DASHBOARD);
     }
@@ -140,6 +142,7 @@ public class MainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnNavHistoryActionPerformed
 
     private void btnNavTablesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavTablesActionPerformed
+        manageTablePanel.refreshTable();
         cards.show(contentPanel, CARD_TABLES);
     }//GEN-LAST:event_btnNavTablesActionPerformed
 
