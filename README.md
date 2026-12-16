@@ -19,6 +19,18 @@
 
 > Note: data is in memory only and resets when the app closes. Tables 1–8 are seeded at startup.
 
+## Compile and Run
+Requires JDK 17 and Maven (dependencies: FlatLaf 3.5.4; JUnit 5 declared for future tests).
+
+```bash
+mvn clean package
+mvn compile exec:java -Dexec.mainClass=gui.MainFrame
+```
+
+In NetBeans: open the project, right-click `src/main/java/gui/MainFrame.java` -> **Run File** (`Shift+F6`). Or set **Project Properties -> Run -> Main Class** to `gui.MainFrame` and press `F6`. `ManageTablePanel` also has its own `main()` for a standalone preview.
+
+The `pom.xml` has no `mainClass`/manifest config, so `java -jar` won't launch it — use the Maven exec command or the IDE.
+
 ## Folder Structure
 ```
 src/main/java/
@@ -50,15 +62,3 @@ src/main/resources/images/   Food photos
 | `services.TableManager` | Table registry: add/update/delete, set status, `syncStatusesFromOrders()`; refuses to delete a table with an active order |
 | `exceptions.*` | `InvalidInputException` base plus `DuplicateOrderException`, `EntityInUseException`, `TableUnavailableException` |
 | `tests.*` | `SummaryTest`, `TableManagerTest` — manual `main()` demos; no JUnit annotations, and they sit under `src/main` so surefire won't run them |
-
-## Compile and Run
-Requires JDK 17 and Maven (dependencies: FlatLaf 3.5.4; JUnit 5 declared for future tests).
-
-```bash
-mvn clean package
-mvn compile exec:java -Dexec.mainClass=gui.MainFrame
-```
-
-In NetBeans: open the project, right-click `src/main/java/gui/MainFrame.java` -> **Run File** (`Shift+F6`). Or set **Project Properties -> Run -> Main Class** to `gui.MainFrame` and press `F6`. `ManageTablePanel` also has its own `main()` for a standalone preview.
-
-The `pom.xml` has no `mainClass`/manifest config, so `java -jar` won't launch it — use the Maven exec command or the IDE.
