@@ -87,7 +87,7 @@ public final class SampleData {
                                   int table, LocalDate date, OrderStatus target,
                                   int... items) {
         List<Food> menu = MenuData.getMenu();
-        Order o = new Order(String.format("SEED-%03d", n), customer, table, date);
+        Order o = new Order(String.format("ORD-%03d", n), customer, table, date);
 
         for(int i = 0; i < items.length; i += 2) {
             o.addItem(menu.get(items[i]), items[i + 1]);
